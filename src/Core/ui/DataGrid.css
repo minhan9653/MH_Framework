@@ -1,0 +1,203 @@
+:root{
+  --dg-border:#e5e7eb;
+  --dg-header-bg:#ffffff;
+  --dg-row-hover:#f8fafc;
+  --dg-selected:#eef2ff;
+  --dg-text:#0f172a;
+}
+
+.datagrid{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  width:100%;
+  border:1px solid var(--dg-border);
+  border-right-color: transparent;
+  border-radius:6px;
+  /*
+    세로 스크롤은 내부의 .datagrid-body에서 처리하고,
+    가로 스크롤은 전체 그리드 수준에서 노출되도록 설정합니다.
+    이렇게 하면 컬럼들의 고정된 총 너비가 컨테이너를 초과할 때
+    가로 스크롤바가 생성됩니다.
+  */
+  /* 스크롤은 내부의 .datagrid-scroll에서 처리합니다. */
+  overflow: visible;
+  background:#fff;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  color:var(--dg-text);
+  font-size:13px;
+}
+
+/* 스크롤 컨테이너: 이 요소가 실제로 스크롤바를 가집니다. */
+.datagrid-scroll{
+  flex:1 1 auto;
+  overflow:auto; /* 가로/세로 스크롤 허용 */
+}
+
+/* 테이블 래퍼: 내부 콘텐츠의 최소 너비를 보장하여 가로 스크롤이 동작하게 합니다. */
+.datagrid-table{
+  min-width: max-content;
+  position: relative; /* 오버레이의 기준 */
+}
+
+.datagrid-header{
+  display:grid;
+  position:sticky; /* datagrid-scroll이 스크롤 컨테이너이므로 header가 그 안에서 sticky 합니다. */
+  top:0;
+  z-index:3;
+  background:var(--dg-header-bg);
+  border-bottom:1px solid var(--dg-border);
+  align-items:center;
+}
+
+.datagrid-header-cell{
+  padding:8px 12px;
+  box-sizing:border-box;
+  user-select:none;
+  position: relative; /* resizer 위치를 위한 기준 */
+  overflow: visible; /* resizer가 셀 경계를 넘어도 보여야 함 */
+}
+
+.datagrid-header-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.datagrid-header-text{ font-weight:600; }
+
+.datagrid-sort-indicator{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-left:8px;
+  color:rgba(15,23,42,0.6);
+}
+
+.datagrid-sort-order{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:18px;
+  height:18px;
+  padding:0 4px;
+  border-radius:10px;
+  font-size:11px;
+  background:rgba(15,23,42,0.06);
+  color:rgba(15,23,42,0.7);
+}
+
+.datagrid-resizer{
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 24px;
+  height: 100%;
+  cursor: col-resize;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transform: translateX(50%);
+  z-index: 12;
+}
+
+/* 시각적으로 가는 선을 보여주는 핸들(중앙에 표시) */
+.datagrid-resizer::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 0;
+  height: 0;
+  background: transparent;
+  border: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 헤더 셀 내에서 리사이저가 잘 보이도록 셀의 오버플로우를 허용합니다. */
+.datagrid-header-cell{ 
+  position: relative; 
+  overflow: visible; 
+}
+
+.datagrid-resizer:hover::after{
+  background: transparent;
+  opacity: 0;
+}
+
+.datagrid-body{
+  display:block;
+  /* 실제 스크롤은 .datagrid-scroll이 담당하므로 내부는 보통 상태로 둡니다. */
+  overflow: visible;
+  flex: 0 0 auto;
+}
+
+.datagrid-row{
+  display:grid;
+  align-items:center;
+  grid-auto-flow:column;
+  border-bottom:1px solid rgba(0,0,0,0.03);
+}
+
+/* 컬럼 경계선: 모든 셀의 오른쪽에 선을 표시하여 마지막 컬럼에도 명확한 마감선을 둡니다. */
+.datagrid-header-cell,
+.datagrid-row > .datagrid-cell{
+  border-right: 1px solid var(--dg-border);
+}
+
+/* hover 시 경계 강조 */
+.datagrid-header-cell:hover,
+.datagrid-row > .datagrid-cell:hover{
+  border-right-color: rgba(15,23,42,0.22);
+}
+
+.datagrid-row:hover{ background:var(--dg-row-hover); }
+.datagrid-row--selected{ background:var(--dg-selected); }
+
+.datagrid-cell{
+  padding:10px 12px;
+  box-sizing:border-box;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.datagrid-cell-value{ overflow:hidden; text-overflow:ellipsis; }
+
+.datagrid-input{
+  width:100%;
+  box-sizing:border-box;
+  padding:6px 8px;
+  font-size:13px;
+}
+
+.datagrid-overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,0.6);
+  z-index:5;
+}
+
+.datagrid-spinner{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:4px solid rgba(0,0,0,0.08);
+  border-top-color:rgba(0,0,0,0.36);
+  animation: dg-spin 1s linear infinite;
+}
+
+@keyframes dg-spin{ to{ transform:rotate(360deg);} }
+
+.datagrid-empty{
+  padding:24px;
+  text-align:center;
+  color:rgba(15,23,42,0.6);
+}
+
+/* DataGrid 시각적 레이아웃 및 지시자(아이콘/배지)에 관한 스타일입니다.
+  규칙을 간결하게 유지하여 필요시 프로젝트에서 손쉽게 재정의할 수 있습니다. */

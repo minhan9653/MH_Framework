@@ -1,0 +1,59 @@
+:root{
+  --panel-bg: #ffffff;
+  --panel-border: #e6e9ee;
+  --panel-title: #0b1220;
+  --panel-text: #0f172a;
+}
+
+.panel{
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(16,24,40,0.03);
+  color: var(--panel-text);
+  overflow: hidden;
+}
+
+.panel-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(11,18,32,0.06);
+  background: linear-gradient(180deg, rgba(0,0,0,0.01), transparent);
+  min-height: 44px;
+}
+
+.panel-title{
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--panel-title);
+}
+
+.panel-actions{
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.panel-body{
+  flex: 1 1 auto;
+  padding: 12px 16px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel-footer{
+  padding: 10px 16px;
+  border-top: 1px solid rgba(11,18,32,0.06);
+  background: rgba(0,0,0,0.01);
+  font-size: 13px;
+  color: rgba(11,18,32,0.6);
+}
+
+/* Panel 스타일
+  - Panel 컴포넌트에 일관된 여백과 테두리를 제공합니다.
+  - 시각적 토큰은 CSS 변수로 정의되어 있어 테마화가 용이합니다. */
