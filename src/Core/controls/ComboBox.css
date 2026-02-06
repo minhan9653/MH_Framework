@@ -1,0 +1,11 @@
+.core-combobox{ position:relative; font-size:14px; }
+.core-combobox-control{ display:flex; align-items:center; gap:6px; }
+.core-combobox-input{ width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:4px; }
+.core-combobox-input:focus{ outline:none; border-color:#0b5fff; box-shadow:0 0 0 3px rgba(11,95,255,0.08); }
+.core-combobox-toggle{ width:32px; height:32px; border-radius:4px; border:0; background:transparent; cursor:pointer; }
+.core-combobox-clear{ border:0; background:transparent; cursor:pointer; }
+.core-combobox-list{ position:absolute; left:0; right:0; margin-top:6px; background:#fff; border:1px solid #e5e7eb; border-radius:6px; max-height:220px; overflow:auto; z-index:40; box-shadow:0 8px 24px rgba(0,0,0,0.08); padding:6px 0; }
+.core-combobox-item{ padding:8px 12px; cursor:pointer; }
+.core-combobox-item:hover, .core-combobox-item.highlight{ background:#f3f4f6; }
+.core-combobox-item.empty{ color:#6b7280; padding:10px 12px; }
+.core-combobox.disabled .core-combobox-input{ background:#f9fafb; cursor:not-allowed; }

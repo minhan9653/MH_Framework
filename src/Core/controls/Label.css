@@ -1,0 +1,3 @@
+.core-label{ display:inline-flex; align-items:center; gap:0.4rem; font-size:14px; color:#111827; }
+.core-label-required{ color:#d92d20; margin-left:0.15rem; }
+.core-label-tip{ background:#e6eefc; color:#0b5fff; border-radius:50%; width:16px; height:16px; display:inline-flex; align-items:center; justify-content:center; font-size:11px; }

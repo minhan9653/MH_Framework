@@ -1,0 +1,8 @@
+.core-textinput{ display:flex; flex-direction:column; gap:4px; }
+.core-textinput-inner{ position:relative; }
+.core-textinput-input{ width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:4px; font-size:14px; }
+.core-textinput-input:focus{ outline:none; border-color:#0b5fff; box-shadow:0 0 0 3px rgba(11,95,255,0.08); }
+.core-textinput-clear{ position:absolute; right:6px; top:50%; transform:translateY(-50%); background:transparent; border:0; cursor:pointer; font-size:14px; }
+.core-textinput-error{ color:#b91c1c; font-size:12px; }
+.core-textinput-helper{ color:#6b7280; font-size:12px; }
+.has-error .core-textinput-input{ border-color:#fca5a5; }
