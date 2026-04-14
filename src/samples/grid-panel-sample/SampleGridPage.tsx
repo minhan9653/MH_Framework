@@ -4,6 +4,7 @@ import PanelRow from 'Core/layouts/PanelRow';
 import DataGrid from 'Core/ui/DataGrid';
 import { Button, Label, TextInput, ComboBox } from 'Core/controls';
 import type { ReturnTypeOfHook } from './types';
+import { makeRows } from './sampleGrid.data';
 
 export default function SampleGridPage({ s }: { s: ReturnTypeOfHook }): JSX.Element {
 

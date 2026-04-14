@@ -6,7 +6,8 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: 'Core', replacement: '/src/Core' },
-      { find: 'samples', replacement: '/src/samples' }
-    ]
-  }
+      { find: 'samples', replacement: '/src/samples' },
+      { find: 'projects', replacement: '/src/projects' },
+    ],
+  },
 });

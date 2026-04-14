@@ -4,7 +4,7 @@
     "module": "ESNext",
     "lib": ["DOM", "ES2020"],
     "jsx": "react-jsx",
-    "moduleResolution": "Node",
+    "moduleResolution": "Bundler",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
@@ -12,7 +12,12 @@
     "skipLibCheck": true,
     "noEmit": true,
     "isolatedModules": true,
-    "baseUrl": "src"
+    "paths": {
+      "Core": ["./src/Core/index.ts"],
+      "Core/*": ["./src/Core/*"],
+      "samples/*": ["./src/samples/*"],
+      "projects/*": ["./src/projects/*"]
+    }
   },
   "include": ["src"]
 }
