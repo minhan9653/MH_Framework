@@ -1,139 +1,194 @@
-import { useCallback, useMemo, useState } from 'react';
-import { httpClient } from 'Core/api-core';
-import type { Row, makeRows as _makeRows } from './sampleGrid.data';
-import { makeRows, SIDEBAR_ITEMS } from './sampleGrid.data';
-import type { TabItem, SidebarItem } from 'Core/navigation';
+﻿import { useCallback, useMemo, useState } from 'react';
+import {
+  createApiExecutor,
+  type Column,
+  type RowId,
+  type SidebarItem,
+  type TabItem,
+} from 'Core';
+import { makeRows, SIDEBAR_ITEMS, type SampleRow } from './sampleGrid.data';
+import { sampleGridApi } from './sampleGrid.api';
+
+function findSidebarItem(items: SidebarItem[], id: string): SidebarItem | undefined {
+  for (const item of items) {
+    if (item.id === id) return item;
+    if (item.children?.length) {
+      const nested = findSidebarItem(item.children, id);
+      if (nested) return nested;
+    }
+  }
+  return undefined;
+}
+
+function findSidebarLabel(items: SidebarItem[], id: string): string {
+  return findSidebarItem(items, id)?.label || id;
+}
 
 export function useSampleGrid() {
-  const [rows, setRows] = useState<Row[]>(() => makeRows(60));
+  const executeApi = useMemo(() => createApiExecutor({ baseUrl: '/api' }), []);
 
-  const columns = useMemo(
+  const [rows, setRows] = useState<SampleRow[]>(() => makeRows(30));
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [nameFilter, setNameFilter] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'active' | 'inactive' | undefined>(undefined);
+  const [creating, setCreating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const columns = useMemo<Array<Column<SampleRow>>>(
     () => [
-      { key: 'id', header: 'ID', width: 80, minWidth: 60, sortable: true },
-      { key: 'name', header: 'Name', width: 220, minWidth: 140, resizable: true, editable: true, sortable: true },
-      { key: 'age', header: 'Age', width: 100, minWidth: 60, resizable: true, editable: true, align: 'right', sortable: true },
-      { key: 'email', header: 'Email', minWidth: 180, editable: true, resizable: true, sortable: true },
-      { key: 'status', header: 'Status', width: 120, minWidth: 90, resizable: true, align: 'center', sortable: true },
+      { key: 'id', header: 'ID', width: 80, minWidth: 60, sortable: true, align: 'right' },
+      { key: 'name', header: 'Name', minWidth: 150, resizable: true, editable: true, sortable: true },
+      { key: 'age', header: 'Age', width: 90, minWidth: 70, editable: true, sortable: true, align: 'right' },
+      { key: 'email', header: 'Email', minWidth: 220, resizable: true, editable: true, sortable: true },
+      { key: 'status', header: 'Status', width: 120, minWidth: 90, sortable: true, align: 'center' },
     ],
     []
   );
 
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [nameFilter, setNameFilter] = useState('');
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [statusValue, setStatusValue] = useState<string | undefined>(undefined);
-  const [deleting, setDeleting] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const filteredRows = useMemo(() => {
+    const normalized = nameFilter.trim().toLowerCase();
 
-  const handleCellChange = useCallback((rowId: string | number, columnKey: string, newValue: any) => {
-    setRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, [columnKey]: newValue } : r)));
+    return rows.filter((row) => {
+      if (statusFilter && row.status !== statusFilter) {
+        return false;
+      }
+
+      if (!normalized) {
+        return true;
+      }
+
+      return row.name.toLowerCase().includes(normalized) || row.email.toLowerCase().includes(normalized);
+    });
+  }, [rows, nameFilter, statusFilter]);
+
+  const handleCellChange = useCallback((rowId: RowId, columnKey: keyof SampleRow & string, newValue: string) => {
+    setRows((previous) =>
+      previous.map((row) => {
+        if (row.id !== Number(rowId)) return row;
+
+        if (columnKey === 'age') {
+          const parsedAge = Number(newValue);
+          return {
+            ...row,
+            age: Number.isNaN(parsedAge) ? row.age : parsedAge,
+          };
+        }
+
+        if (columnKey === 'status') {
+          const normalized = newValue === 'inactive' ? 'inactive' : 'active';
+          return { ...row, status: normalized };
+        }
+
+        return {
+          ...row,
+          [columnKey]: newValue,
+        };
+      })
+    );
   }, []);
 
-  const handleSelectionChange = useCallback((ids: Array<string | number>) => {
-    const numeric = ids.map((v) => (typeof v === 'string' ? Number(v) : v)) as number[];
-    setSelectedIds(numeric);
+  const handleSelectionChange = useCallback((ids: RowId[]) => {
+    setSelectedIds(ids.map((value) => Number(value)).filter((value) => !Number.isNaN(value)));
   }, []);
-
-  const handleDeleteConfirmed = useCallback(async () => {
-    if (selectedIds.length === 0) return;
-    const payload = { ids: selectedIds };
-
-    // Optimistic UI
-    setRows((prev) => prev.filter((r) => !selectedIds.includes(r.id)));
-    setSelectedIds([]);
-
-    setDeleting(true);
-    try {
-      await httpClient.post('/sample/delete', payload, { timeoutMs: 5000 });
-    } catch (err) {
-      console.error('Delete API error (sample):', err);
-    } finally {
-      setDeleting(false);
-    }
-  }, [selectedIds]);
 
   const handleCreateSample = useCallback(async () => {
-    const newItem = {
-      name: nameFilter || `User ${rows.length + 1}`,
+    const nextId = rows.length > 0 ? Math.max(...rows.map((row) => row.id)) + 1 : 1;
+    const nextRow: SampleRow = {
+      id: nextId,
+      name: nameFilter || `User ${nextId}`,
       age: 30,
-      email: `new${rows.length + 1}@example.com`,
-      status: statusValue || 'active',
+      email: `user${nextId}@example.com`,
+      status: statusFilter || 'active',
     };
+
+    setRows((previous) => [nextRow, ...previous]);
     setCreating(true);
-    const newRow: Row = { id: rows.length + 1, ...newItem } as Row;
-    setRows((prev) => [newRow, ...prev]);
+
     try {
-      await httpClient.post('/sample/create', newItem, { timeoutMs: 5000 });
-    } catch (err) {
-      console.error('Create API error (sample):', err);
+      await executeApi(sampleGridApi.createRow, {
+        name: nextRow.name,
+        age: nextRow.age,
+        email: nextRow.email,
+        status: nextRow.status,
+      });
+    } catch {
+      // API failure does not block local playground usage.
     } finally {
       setCreating(false);
     }
-  }, [nameFilter, rows.length, statusValue]);
+  }, [executeApi, nameFilter, rows, statusFilter]);
 
-  function validateName(v: string) {
-    if (v.length > 40) {
-      setNameError('이름이 너무 깁니다 (최대 40자).');
-    } else {
-      setNameError(null);
+  const handleDeleteConfirmed = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+
+    const removing = new Set(selectedIds);
+    setRows((previous) => previous.filter((row) => !removing.has(row.id)));
+    setSelectedIds([]);
+    setDeleting(true);
+
+    try {
+      await executeApi(sampleGridApi.deleteRows, { ids: selectedIds });
+    } catch {
+      // API failure does not block local playground usage.
+    } finally {
+      setDeleting(false);
     }
-  }
+  }, [executeApi, selectedIds]);
 
-  // Navigation state
+  const resetRows = useCallback(() => {
+    setRows(makeRows(30));
+    setSelectedIds([]);
+  }, []);
+
+  const validateName = useCallback((value: string) => {
+    if (value.length > 40) {
+      setNameError('Name must be 40 characters or less.');
+      return;
+    }
+
+    setNameError(null);
+  }, []);
+
   const [expandedIds, setExpandedIds] = useState<string[]>([]);
   const [sidebarSelectedId, setSidebarSelectedId] = useState<string | undefined>(undefined);
-
   const [tabs, setTabs] = useState<TabItem[]>([]);
   const [activeTabId, setActiveTabId] = useState<string | undefined>(undefined);
 
-  function findItemLabel(items: SidebarItem[], id: string): string | undefined {
-    for (const it of items) {
-      if (it.id === id) return it.label;
-      if (it.children) {
-        const r = findItemLabel(it.children, id);
-        if (r) return r;
-      }
-    }
-    return undefined;
-  }
-
-  function findItemById(items: SidebarItem[] | undefined, id: string): SidebarItem | undefined {
-    if (!items) return undefined;
-    for (const it of items) {
-      if (it.id === id) return it;
-      if (it.children) {
-        const r = findItemById(it.children, id);
-        if (r) return r;
-      }
-    }
-    return undefined;
-  }
-
   const handleSidebarSelect = useCallback((id: string) => {
-    // If the clicked item has children, toggle expansion instead of opening a tab.
-    const item = findItemById(SIDEBAR_ITEMS, id);
-    if (item && item.children && item.children.length > 0) {
-      // Toggle expand/collapse for parent items
-      setExpandedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-      // Do not open a tab for parent nodes that have children
+    const selectedItem = findSidebarItem(SIDEBAR_ITEMS, id);
+    const hasChildren = Boolean(selectedItem?.children && selectedItem.children.length > 0);
+
+    if (hasChildren) {
+      setExpandedIds((previous) =>
+        previous.includes(id) ? previous.filter((value) => value !== id) : [...previous, id]
+      );
       return;
     }
 
-    // Leaf node: select and open/activate tab
     setSidebarSelectedId(id);
-    const exists = tabs.find((t) => t.id === id);
-    if (exists) {
-      setActiveTabId(id);
-      return;
-    }
-    const title = findItemLabel(SIDEBAR_ITEMS, id) || id;
-    const newTab: TabItem = { id, title, closable: true };
-    setTabs((prev) => [...prev, newTab]);
     setActiveTabId(id);
-  }, [tabs]);
+
+    setTabs((previous) => {
+      if (previous.some((tab) => tab.id === id)) {
+        return previous;
+      }
+
+      return [
+        ...previous,
+        {
+          id,
+          title: findSidebarLabel(SIDEBAR_ITEMS, id),
+          closable: true,
+        },
+      ];
+    });
+  }, []);
 
   const handleToggleExpand = useCallback((id: string) => {
-    setExpandedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    setExpandedIds((previous) =>
+      previous.includes(id) ? previous.filter((value) => value !== id) : [...previous, id]
+    );
   }, []);
 
   const handleTabSelect = useCallback((id: string) => {
@@ -142,13 +197,12 @@ export function useSampleGrid() {
   }, []);
 
   const handleTabClose = useCallback((id: string) => {
-    setTabs((prev) => prev.filter((t) => t.id !== id));
-    setActiveTabId((current) => {
-      if (current !== id) return current;
-      const remaining = tabs.filter((t) => t.id !== id);
-      return remaining.length > 0 ? remaining[remaining.length - 1].id : undefined;
+    setTabs((previous) => {
+      const next = previous.filter((tab) => tab.id !== id);
+      setActiveTabId((current) => (current === id ? next[next.length - 1]?.id : current));
+      return next;
     });
-  }, [tabs]);
+  }, []);
 
   const handleCloseAll = useCallback(() => {
     setTabs([]);
@@ -158,25 +212,24 @@ export function useSampleGrid() {
 
   return {
     rows,
-    setRows,
+    filteredRows,
     columns,
     selectedIds,
-    setSelectedIds,
     nameFilter,
-    setNameFilter,
     nameError,
-    statusValue,
-    setStatusValue,
-    deleting,
+    statusFilter,
     creating,
+    deleting,
+    setNameFilter,
+    setStatusFilter,
     handleCellChange,
     handleSelectionChange,
-    handleDeleteConfirmed,
     handleCreateSample,
+    handleDeleteConfirmed,
     validateName,
+    resetRows,
 
-    // navigation
-    SIDEBAR_ITEMS,
+    sidebarItems: SIDEBAR_ITEMS,
     expandedIds,
     sidebarSelectedId,
     tabs,

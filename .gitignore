@@ -1,19 +1,21 @@
-# Dependencies
+﻿# Dependencies
 node_modules/
 
 # Build output
 dist/
 build/
+.vite/
 
-# Coverage
+# Test and coverage
 coverage/
+.nyc_output/
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Editor
-.vscode/settings.json
+# Editor and IDE
+.vscode/
 .idea/
 *.swp
 *.swo

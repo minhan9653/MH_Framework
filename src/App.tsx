@@ -1,97 +1,61 @@
-import React, { useState } from 'react';
-import { SampleGridShell } from 'samples/grid-panel-sample';
-import SamplePage from 'samples/page-sample/pages/SamplePage';
+﻿import React, { useMemo, useState } from 'react';
+import { PLAYGROUND_SAMPLES } from 'samples';
 
-/**
- * MH Framework Playground
- *
- * 이 파일은 프레임워크 데모 진입점입니다.
- * Core 컴포넌트의 실제 사용 예제를 보여주기 위한 용도로,
- * 실제 앱의 비즈니스 로직을 담지 않습니다.
- *
- * 각 데모는 src/samples/ 아래의 독립적인 샘플로 관리됩니다.
- */
+export default function App(): JSX.Element {
+  const [activeSampleId, setActiveSampleId] = useState<string>(PLAYGROUND_SAMPLES[0]?.id || '');
 
-const DEMOS = [
-  {
-    id: 'grid-panel',
-    label: 'Grid + Panel 데모',
-    description: 'Sidebar / TabBar / DataGrid / Panel / Controls 조합 예제',
-    component: SampleGridShell,
-  },
-  {
-    id: 'layout',
-    label: 'Layout 데모',
-    description: 'DashboardLayout / PanelRow / Panel 기본 레이아웃 예제',
-    component: SamplePage,
-  },
-] as const;
+  const activeSample = useMemo(() => {
+    return PLAYGROUND_SAMPLES.find((sample) => sample.id === activeSampleId) || PLAYGROUND_SAMPLES[0];
+  }, [activeSampleId]);
 
-type DemoId = typeof DEMOS[number]['id'];
+  if (!activeSample) {
+    return <div style={{ padding: 20 }}>No samples are registered.</div>;
+  }
 
-function App(): JSX.Element {
-  const [activeDemo, setActiveDemo] = useState<DemoId>('grid-panel');
-
-  const current = DEMOS.find((d) => d.id === activeDemo) ?? DEMOS[0];
-  const Demo = current.component;
+  const ActiveSampleComponent = activeSample.component;
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'system-ui, sans-serif' }}>
-      {/* Playground 상단 네비게이션 바 */}
-      <nav
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#f1f5f9' }}>
+      <header
         style={{
+          height: 52,
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
+          gap: 10,
           padding: '0 16px',
-          height: 44,
+          borderBottom: '1px solid #cbd5e1',
           background: '#0f172a',
-          flexShrink: 0,
         }}
       >
-        <span
-          style={{
-            color: '#f1f5f9',
-            fontSize: 13,
-            fontWeight: 700,
-            letterSpacing: '-0.2px',
-            marginRight: 8,
-          }}
-        >
-          MH Framework
-          <span style={{ color: '#64748b', fontWeight: 400, marginLeft: 6 }}>Playground</span>
-        </span>
+        <strong style={{ color: '#f8fafc', fontSize: 14 }}>MH Framework v0.2 Playground</strong>
 
-        {DEMOS.map((d) => {
-          const active = d.id === activeDemo;
+        {PLAYGROUND_SAMPLES.map((sample) => {
+          const active = sample.id === activeSample.id;
           return (
             <button
-              key={d.id}
-              onClick={() => setActiveDemo(d.id)}
-              title={d.description}
+              key={sample.id}
+              onClick={() => setActiveSampleId(sample.id)}
+              title={sample.description}
               style={{
-                padding: '4px 12px',
-                fontSize: 12,
-                borderRadius: 4,
+                height: 28,
+                padding: '0 10px',
+                borderRadius: 6,
+                border: active ? '1px solid #38bdf8' : '1px solid #334155',
+                background: active ? '#1e293b' : 'transparent',
+                color: active ? '#e2e8f0' : '#94a3b8',
                 cursor: 'pointer',
-                background: active ? '#3b82f6' : 'transparent',
-                color: active ? '#fff' : '#94a3b8',
-                border: active ? '1px solid transparent' : '1px solid #334155',
-                transition: 'background 0.15s, color 0.15s',
+                fontSize: 12,
               }}
             >
-              {d.label}
+              {sample.label}
             </button>
           );
         })}
-      </nav>
+      </header>
 
-      {/* 선택된 데모 렌더링 영역 */}
-      <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        <Demo />
-      </div>
+      <main style={{ flex: 1, minHeight: 0 }}>
+        <ActiveSampleComponent />
+      </main>
     </div>
   );
 }
-
-export default App;

@@ -1,33 +1,36 @@
-import type { SidebarItem } from 'Core/navigation';
+﻿import type { SidebarItem } from 'Core';
 
-export type Row = {
+export type SampleRow = {
   id: number;
   name: string;
   age: number;
   email: string;
-  status: string;
+  status: 'active' | 'inactive';
 };
 
-export function makeRows(count = 60): Row[] {
-  const rows: Row[] = [];
-  const statuses = ['active', 'inactive'];
-  for (let i = 1; i <= count; i++) {
+export function makeRows(count = 30): SampleRow[] {
+  const rows: SampleRow[] = [];
+
+  for (let id = 1; id <= count; id += 1) {
     rows.push({
-      id: i,
-      name: `User ${i}`,
-      age: 20 + (i % 40),
-      email: `user${i}@example.com`,
-      status: statuses[i % statuses.length],
+      id,
+      name: `User ${id}`,
+      age: 20 + (id % 35),
+      email: `user${id}@example.com`,
+      status: id % 2 === 0 ? 'active' : 'inactive',
     });
   }
+
   return rows;
 }
 
+export const STATUS_OPTIONS = [
+  { id: 'active', label: 'Active' },
+  { id: 'inactive', label: 'Inactive' },
+] as const;
+
 export const SIDEBAR_ITEMS: SidebarItem[] = [
-  {
-    id: 'overview',
-    label: 'Overview',
-  },
+  { id: 'overview', label: 'Overview' },
   {
     id: 'users',
     label: 'Users',
@@ -36,8 +39,5 @@ export const SIDEBAR_ITEMS: SidebarItem[] = [
       { id: 'users.create', label: 'Create User' },
     ],
   },
-  {
-    id: 'reports',
-    label: 'Reports',
-  },
+  { id: 'reports', label: 'Reports' },
 ];

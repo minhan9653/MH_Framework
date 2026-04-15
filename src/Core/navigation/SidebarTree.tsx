@@ -1,103 +1,96 @@
-import React, { KeyboardEvent } from 'react';
+﻿import React from 'react';
 import './navigation.css';
 import type { SidebarItem } from './Sidebar';
 
 export type SidebarTreeProps = {
   items: SidebarItem[];
-  level?: number;
   selectedId?: string;
   expandedIds?: string[];
   onSelect: (id: string) => void;
   onToggleExpand?: (id: string) => void;
 };
 
-function isExpanded(id: string, expanded?: string[]) {
-  return !!expanded && expanded.indexOf(id) !== -1;
+function isExpanded(id: string, expandedIds: string[] | undefined): boolean {
+  return !!expandedIds?.includes(id);
 }
 
-/**
- * SidebarTree
- * - Recursive, controlled renderer of SidebarItem[]
- * - No internal business state; expansion + selection are controlled via props and callbacks.
- */
 export function SidebarTree({
   items,
-  level = 1,
   selectedId,
   expandedIds,
   onSelect,
   onToggleExpand,
-}: SidebarTreeProps) {
-  const handleKey = (e: KeyboardEvent, item: SidebarItem, hasChildren: boolean) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
+}: SidebarTreeProps): JSX.Element {
+  const handleItemKeyDown = (event: React.KeyboardEvent, item: SidebarItem, hasChildren: boolean) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
       onSelect(item.id);
       return;
     }
 
     if (!hasChildren || !onToggleExpand) return;
 
-    if (e.key === 'ArrowRight') {
-      const exp = isExpanded(item.id, expandedIds);
-      if (!exp) onToggleExpand(item.id);
-      e.preventDefault();
-    } else if (e.key === 'ArrowLeft') {
-      const exp = isExpanded(item.id, expandedIds);
-      if (exp) onToggleExpand(item.id);
-      e.preventDefault();
+    if (event.key === 'ArrowRight' && !isExpanded(item.id, expandedIds)) {
+      event.preventDefault();
+      onToggleExpand(item.id);
+      return;
+    }
+
+    if (event.key === 'ArrowLeft' && isExpanded(item.id, expandedIds)) {
+      event.preventDefault();
+      onToggleExpand(item.id);
     }
   };
 
   return (
     <>
-      {items.map((it) => {
-        const hasChildren = Array.isArray(it.children) && it.children.length > 0;
-        const expanded = hasChildren ? isExpanded(it.id, expandedIds) : false;
-        const isSelected = selectedId === it.id;
+      {items.map((item) => {
+        const hasChildren = Boolean(item.children && item.children.length > 0);
+        const expanded = hasChildren ? isExpanded(item.id, expandedIds) : false;
+        const selected = selectedId === item.id;
 
         return (
           <li
-            key={it.id}
+            key={item.id}
             role="treeitem"
             aria-expanded={hasChildren ? expanded : undefined}
-            aria-selected={isSelected}
-            className={['core-sidebar-item', isSelected ? 'selected' : '', hasChildren ? 'has-children' : '']
+            aria-selected={selected}
+            className={['core-sidebar-item', selected ? 'selected' : '', hasChildren ? 'has-children' : '']
               .filter(Boolean)
               .join(' ')}
           >
             <div
               className="core-sidebar-item-row"
               tabIndex={0}
-              onClick={() => onSelect(it.id)}
-              onKeyDown={(e) => handleKey(e, it, hasChildren)}
+              onClick={() => onSelect(item.id)}
+              onKeyDown={(event) => handleItemKeyDown(event, item, hasChildren)}
             >
               {hasChildren ? (
                 <button
                   type="button"
                   aria-label={expanded ? 'Collapse' : 'Expand'}
-                  className={['core-sidebar-toggle', expanded ? 'expanded' : ''].join(' ')}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleExpand?.(it.id);
+                  className={['core-sidebar-toggle', expanded ? 'expanded' : ''].filter(Boolean).join(' ')}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onToggleExpand?.(item.id);
                   }}
                 >
                   <span className="core-sidebar-toggle-icon" aria-hidden>
-                    {expanded ? '▾' : '▸'}
+                    {expanded ? '-' : '+'}
                   </span>
                 </button>
               ) : (
                 <span className="core-sidebar-toggle-placeholder" aria-hidden />
               )}
 
-              {it.icon ? <span className="core-sidebar-icon">{it.icon}</span> : null}
-              <span className="core-sidebar-label">{it.label}</span>
+              {item.icon ? <span className="core-sidebar-icon">{item.icon}</span> : null}
+              <span className="core-sidebar-label">{item.label}</span>
             </div>
 
             {hasChildren && expanded ? (
               <ul role="group" className="core-sidebar-children">
                 <SidebarTree
-                  items={it.children!}
-                  level={level + 1}
+                  items={item.children || []}
                   selectedId={selectedId}
                   expandedIds={expandedIds}
                   onSelect={onSelect}

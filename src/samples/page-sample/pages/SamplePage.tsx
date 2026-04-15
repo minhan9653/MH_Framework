@@ -1,30 +1,61 @@
-import React from 'react';
-import DashboardLayout from 'Core/layouts/DashboardLayout';
-import PanelRow from 'Core/layouts/PanelRow';
-import Panel from 'Core/components/Panel';
+﻿import React, { useMemo, useState } from 'react';
+import { ApiError, Button, DashboardLayout, Panel, PanelRow, createApiExecutor } from 'Core';
+import { samplePageApi } from '../apis/sample.api';
 
-/**
- * SamplePage
- * - 목적: 레이아웃 전용 샘플 페이지입니다. 이 페이지는 Panel과 PanelRow를 조합하여
- *   레이아웃 구조를 보여주는 용도로 사용됩니다. 실제 데이터 페칭이나 비즈니스 로직은 포함하지 않습니다.
- */
+export default function SamplePage(): JSX.Element {
+  const executeApi = useMemo(() => createApiExecutor({ baseUrl: '/api' }), []);
 
-function SamplePage(): JSX.Element {
+  const [running, setRunning] = useState(false);
+  const [resultMessage, setResultMessage] = useState('Not executed yet.');
+
+  const runApiExample = async () => {
+    setRunning(true);
+
+    try {
+      await executeApi(samplePageApi.getUsers);
+      setResultMessage('API call completed: GET /api/users');
+    } catch (error: unknown) {
+      if (error instanceof ApiError) {
+        setResultMessage(`API call failed: ${error.message} (status: ${error.status ?? 0})`);
+      } else {
+        setResultMessage('API call failed with unknown error.');
+      }
+    } finally {
+      setRunning(false);
+    }
+  };
+
   return (
-    <div style={{ height: '100vh' }}>
-      <DashboardLayout>
+    <DashboardLayout style={{ height: '100%' }}>
+      <div style={{ height: '100%', padding: 16, boxSizing: 'border-box' }}>
         <PanelRow columns="2" gap={16}>
-          <Panel title="Panel A">
-            <div style={{ height: '100%' }}>This area is intentionally empty — layout-only sample.</div>
+          <Panel title="Layout Sample">
+            <p style={{ marginTop: 0 }}>
+              This sample shows how to compose a page with <code>DashboardLayout</code>, <code>PanelRow</code>, and <code>Panel</code> from the Core API.
+            </p>
+            <p style={{ marginBottom: 0 }}>
+              Keep business logic in hooks/services and keep this composition layer simple.
+            </p>
           </Panel>
 
-          <Panel title="Panel B">
-            <div style={{ height: '100%' }}>This area is intentionally empty — layout-only sample.</div>
+          <Panel
+            title="API Core Sample"
+            actions={
+              <Button size="sm" variant="secondary" loading={running} onClick={runApiExample}>
+                Run API Example
+              </Button>
+            }
+            footer={<span>{resultMessage}</span>}
+          >
+            <p style={{ marginTop: 0 }}>
+              The button uses <code>createApiExecutor</code> and a typed API definition from <code>samples/page-sample/apis</code>.
+            </p>
+            <p style={{ marginBottom: 0 }}>
+              The playground does not require a real backend. Failures are expected and surfaced as a user-readable message.
+            </p>
           </Panel>
         </PanelRow>
-      </DashboardLayout>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }
-
-export default SamplePage;

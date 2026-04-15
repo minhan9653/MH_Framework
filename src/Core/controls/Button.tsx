@@ -1,22 +1,18 @@
-import React, { ReactNode, useState } from 'react';
+﻿import React, { useState } from 'react';
 import './Button.css';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'sm' | 'md';
 
 export type ButtonProps = {
-  children?: ReactNode;
+  children?: React.ReactNode;
   variant?: ButtonVariant;
   size?: ButtonSize;
   disabled?: boolean;
   loading?: boolean;
   className?: string;
   type?: 'button' | 'submit' | 'reset';
-  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
-  /**
-   * If provided, clicking the button will open a confirmation dialog instead of calling onClick directly.
-   * Confirmation dialog is UI-only; when user confirms, `onClick` is invoked.
-   */
+  onClick?: (event?: React.MouseEvent<HTMLButtonElement>) => void;
   confirm?: {
     message?: string;
     confirmLabel?: string;
@@ -34,28 +30,30 @@ export default function Button({
   type = 'button',
   onClick,
   confirm,
-}: ButtonProps) {
+}: ButtonProps): JSX.Element {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (disabled || loading) return;
     if (confirm) {
       setConfirmOpen(true);
       return;
     }
-    onClick?.(e);
+    onClick?.(event);
   };
 
-  const handleConfirm = (e?: React.MouseEvent) => {
+  const handleConfirm = () => {
     setConfirmOpen(false);
-    if (!disabled && !loading) onClick?.(e as any);
+    if (!disabled && !loading) {
+      onClick?.();
+    }
   };
 
   return (
     <>
       <button
         type={type}
-        className={["btn", `btn-${variant}`, `btn-${size}`, className].filter(Boolean).join(' ')}
+        className={['btn', `btn-${variant}`, `btn-${size}`, className].filter(Boolean).join(' ')}
         aria-busy={loading || undefined}
         disabled={disabled || loading}
         onClick={handleClick}
@@ -65,7 +63,7 @@ export default function Button({
       </button>
 
       {confirm && confirmOpen ? (
-        <div className="btn-confirm-overlay" role="dialog" aria-modal="true">
+        <div className="btn-confirm-overlay" role="dialog" aria-modal="true" aria-label="Confirmation dialog">
           <div className="btn-confirm">
             <div className="btn-confirm-message">{confirm.message || 'Are you sure?'}</div>
             <div className="btn-confirm-actions">

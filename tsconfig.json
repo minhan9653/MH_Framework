@@ -12,11 +12,12 @@
     "skipLibCheck": true,
     "noEmit": true,
     "isolatedModules": true,
+    "baseUrl": ".",
     "paths": {
       "Core": ["./src/Core/index.ts"],
       "Core/*": ["./src/Core/*"],
-      "samples/*": ["./src/samples/*"],
-      "projects/*": ["./src/projects/*"]
+      "samples": ["./src/samples/index.ts"],
+      "samples/*": ["./src/samples/*"]
     }
   },
   "include": ["src"]

@@ -1,10 +1,9 @@
-import React from 'react';
+﻿import React from 'react';
 import './navigation.css';
-import type { TabItem as TabItemType } from './TabItem';
-import { TabItemComponent } from './TabItem';
+import { TabItemComponent, type TabItem } from './TabItem';
 
 export type TabBarProps = {
-  tabs: TabItemType[];
+  tabs: TabItem[];
   activeTabId?: string;
   onTabSelect: (id: string) => void;
   onTabClose: (id: string) => void;
@@ -13,16 +12,26 @@ export type TabBarProps = {
   style?: React.CSSProperties;
 };
 
-/**
- * TabBar
- * - Fully controlled: parent supplies tabs and activeTabId, and handles all callbacks.
- */
-export function TabBar({ tabs, activeTabId, onTabSelect, onTabClose, onCloseAll, className, style }: TabBarProps) {
+export function TabBar({
+  tabs,
+  activeTabId,
+  onTabSelect,
+  onTabClose,
+  onCloseAll,
+  className,
+  style,
+}: TabBarProps): JSX.Element {
   return (
     <div className={['core-tabbar', className].filter(Boolean).join(' ')} style={style}>
       <div className="core-tabbar-list" role="tablist" aria-label="Tabs">
-        {tabs.map((t) => (
-          <TabItemComponent key={t.id} tab={t} active={t.id === activeTabId} onSelect={onTabSelect} onClose={onTabClose} />
+        {tabs.map((tab) => (
+          <TabItemComponent
+            key={tab.id}
+            tab={tab}
+            active={tab.id === activeTabId}
+            onSelect={onTabSelect}
+            onClose={onTabClose}
+          />
         ))}
       </div>
 
@@ -30,11 +39,11 @@ export function TabBar({ tabs, activeTabId, onTabSelect, onTabClose, onCloseAll,
         <button
           type="button"
           className="core-tabbar-closeall"
-          onClick={() => onCloseAll()}
+          onClick={onCloseAll}
           aria-label="Close all tabs"
           disabled={tabs.length === 0}
         >
-          Close All ×
+          Close All x
         </button>
       </div>
     </div>

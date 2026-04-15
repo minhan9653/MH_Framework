@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import './navigation.css';
 
 export type TabItem = {
@@ -16,11 +16,7 @@ export type TabItemProps = {
   className?: string;
 };
 
-/**
- * TabItemComponent
- * - Stateless, controlled tab item. Parent controls active state and handles callbacks.
- */
-export function TabItemComponent({ tab, active, onSelect, onClose, className }: TabItemProps) {
+export function TabItemComponent({ tab, active, onSelect, onClose, className }: TabItemProps): JSX.Element {
   return (
     <div
       role="tab"
@@ -28,13 +24,14 @@ export function TabItemComponent({ tab, active, onSelect, onClose, className }: 
       tabIndex={active ? 0 : -1}
       className={['core-tab-item', active ? 'active' : '', className].filter(Boolean).join(' ')}
       onClick={() => onSelect(tab.id)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
           onSelect(tab.id);
         }
-        if ((e.key === 'Delete' || e.key === 'Backspace') && tab.closable) {
-          e.preventDefault();
+
+        if ((event.key === 'Delete' || event.key === 'Backspace') && tab.closable) {
+          event.preventDefault();
           onClose(tab.id);
         }
       }}
@@ -46,12 +43,12 @@ export function TabItemComponent({ tab, active, onSelect, onClose, className }: 
           type="button"
           aria-label={`Close ${tab.title}`}
           className="core-tab-close"
-          onClick={(e) => {
-            e.stopPropagation();
+          onClick={(event) => {
+            event.stopPropagation();
             onClose(tab.id);
           }}
         >
-          ×
+          x
         </button>
       ) : null}
     </div>

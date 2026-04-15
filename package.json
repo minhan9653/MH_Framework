@@ -1,7 +1,7 @@
 {
   "name": "mh-framework",
-  "version": "0.1.0",
-  "description": "재사용 가능한 React + TypeScript UI 프레임워크. Core(controls/layouts/ui/navigation/api-core)를 제공하고 samples로 사용법을 보여줍니다.",
+  "version": "0.2.0",
+  "description": "React + TypeScript + Vite UI framework repository with Core modules and runnable samples playground.",
   "private": true,
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "verify": "npm run build && npm run typecheck && npm run test"
   },
   "dependencies": {
     "react": "^18.2.0",

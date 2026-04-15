@@ -1,43 +1,61 @@
-import React from 'react';
-import DashboardLayout from 'Core/layouts/DashboardLayout';
-import { Sidebar, TabBar } from 'Core/navigation';
+﻿import React from 'react';
+import { DashboardLayout, Sidebar, TabBar } from 'Core';
 import SampleGridPage from './SampleGridPage';
 import { useSampleGrid } from './useSampleGrid';
 
 export default function SampleGridShell(): JSX.Element {
-  const s = useSampleGrid();
+  const state = useSampleGrid();
 
   return (
-    <div style={{ height: '100vh', display: 'flex', gap: 16, padding: 16, boxSizing: 'border-box' }}>
-      <div style={{ width: 260 }}>
-        <Sidebar
-          items={s.SIDEBAR_ITEMS}
-          selectedId={s.sidebarSelectedId}
-          expandedIds={s.expandedIds}
-          onToggleExpand={s.handleToggleExpand}
-          onSelect={s.handleSidebarSelect}
-        />
-      </div>
-
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div>
-          <TabBar
-            tabs={s.tabs}
-            activeTabId={s.activeTabId}
-            onTabSelect={s.handleTabSelect}
-            onTabClose={s.handleTabClose}
-            onCloseAll={s.handleCloseAll}
+    <DashboardLayout style={{ height: '100%' }}>
+      <div style={{ height: '100%', display: 'flex', gap: 16, padding: 16, boxSizing: 'border-box' }}>
+        <div style={{ width: 260, flexShrink: 0 }}>
+          <Sidebar
+            items={state.sidebarItems}
+            selectedId={state.sidebarSelectedId}
+            expandedIds={state.expandedIds}
+            onToggleExpand={state.handleToggleExpand}
+            onSelect={state.handleSidebarSelect}
           />
         </div>
 
-        <div style={{ flex: 1, minHeight: 0 }}>
-          {s.activeTabId ? <SampleGridPage s={s} /> : (
-            <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6b7280' }}>
-              선택된 탭이 없습니다. 사이드바에서 샘플을 선택하세요.
-            </div>
-          )}
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <TabBar
+            tabs={state.tabs}
+            activeTabId={state.activeTabId}
+            onTabSelect={state.handleTabSelect}
+            onTabClose={state.handleTabClose}
+            onCloseAll={state.handleCloseAll}
+          />
+
+          <div style={{ flex: 1, minHeight: 0 }}>
+            {state.activeTabId ? (
+              <SampleGridPage state={state} />
+            ) : (
+              <PanelPlaceholder />
+            )}
+          </div>
         </div>
       </div>
+    </DashboardLayout>
+  );
+}
+
+function PanelPlaceholder(): JSX.Element {
+  return (
+    <div
+      style={{
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: '#64748b',
+        background: '#f8fafc',
+        border: '1px dashed #cbd5e1',
+        borderRadius: 8,
+      }}
+    >
+      Select a sidebar item to open a sample tab.
     </div>
   );
 }
